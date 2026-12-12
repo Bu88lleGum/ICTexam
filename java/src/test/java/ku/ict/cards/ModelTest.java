@@ -13,6 +13,7 @@ public class ModelTest {
     }
     public static void main(String[] args) {
         CreditCard c = new CreditCard(1, " Demo Alice ", "0042", 1000, "ACTIVE");
+        check(new CreditCard("Demo", "0042", 1, "ACTIVE").getId() == 0);
         check(c.getId() == 1); check(c.getHolderName().equals("Demo Alice"));
         check(c.getLastFour().equals("0042")); check(c.getCreditLimit() == 1000);
         check(c.getStatus().equals("ACTIVE")); check(c.toString().contains("**** 0042"));

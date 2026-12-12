@@ -3,7 +3,7 @@ function validId(id) {
     return Number.isInteger(id) && id > 0 && id <= maxInt;
 }
 function validateCard(card) {
-    if (!card || !validId(card.id)) return 'ID must be a positive integer';
+    if (!card || typeof card !== 'object' || Array.isArray(card)) return 'Invalid card data';
     if (typeof card.holder_name !== 'string' || !card.holder_name.trim() || card.holder_name.trim().length > 100)
         return 'Holder name must contain 1-100 characters';
     if (typeof card.last_four !== 'string' || !/^[0-9]{4}$/.test(card.last_four))

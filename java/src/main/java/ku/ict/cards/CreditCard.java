@@ -9,7 +9,16 @@ public class CreditCard {
     private final String status;
 
     public CreditCard(int id, String holderName, String lastFour, int creditLimit, String status) {
-        if (id <= 0) throw new IllegalArgumentException("ID must be positive");
+        this(id, holderName, lastFour, creditLimit, status, false);
+    }
+
+    // New records have no database ID yet.
+    public CreditCard(String holderName, String lastFour, int creditLimit, String status) {
+        this(0, holderName, lastFour, creditLimit, status, true);
+    }
+
+    private CreditCard(int id, String holderName, String lastFour, int creditLimit, String status, boolean newCard) {
+        if (!newCard && id <= 0) throw new IllegalArgumentException("ID must be positive");
         if (holderName == null || holderName.trim().isEmpty() || holderName.trim().length() > 100)
             throw new IllegalArgumentException("Holder name must contain 1-100 characters");
         if (lastFour == null || !lastFour.matches("[0-9]{4}"))

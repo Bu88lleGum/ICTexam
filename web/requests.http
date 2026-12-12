@@ -1,38 +1,39 @@
-@base = http://localhost:13080
-@id = 9001
+@base = http://127.0.0.1:13080
 
-### List
+### List (200)
 GET {{base}}/items
 
-### Create (201; choose an unused ID)
+### Create (201) - ID returned by server
 POST {{base}}/items
 Content-Type: application/json
 
-{"id": {{id}}, "holder_name": "Demo HTTP", "last_four": "0042", "credit_limit": 120000, "status": "ACTIVE"}
+{"holder_name": "Demo HTTP", "last_four": "0042", "credit_limit": 120000, "status": "ACTIVE"}
+
+> {% client.global.set("cardId", response.body.id); %}
 
 ### Read (200)
-GET {{base}}/items/{{id}}
+GET {{base}}/items/{{cardId}}
 
 ### Update (200)
-PUT {{base}}/items/{{id}}
+PUT {{base}}/items/{{cardId}}
 Content-Type: application/json
 
 {"holder_name": "Demo HTTP", "last_four": "0042", "credit_limit": 180000, "status": "BLOCKED"}
 
-### Duplicate (409)
+### Reject client-supplied ID (400)
 POST {{base}}/items
 Content-Type: application/json
 
-{"id": {{id}}, "holder_name": "Demo HTTP", "last_four": "0042", "credit_limit": 120000, "status": "ACTIVE"}
+{"id": 1, "holder_name": "Demo HTTP", "last_four": "0042", "credit_limit": 120000, "status": "ACTIVE"}
 
 ### Invalid data (400)
 POST {{base}}/items
 Content-Type: application/json
 
-{"id": 9002, "holder_name": "Demo Invalid", "last_four": "0042", "credit_limit": -1, "status": "ACTIVE"}
+{"holder_name": "Demo Invalid", "last_four": "0042", "credit_limit": -1, "status": "ACTIVE"}
 
 ### Delete (204)
-DELETE {{base}}/items/{{id}}
+DELETE {{base}}/items/{{cardId}}
 
 ### Not found (404)
-GET {{base}}/items/{{id}}
+GET {{base}}/items/{{cardId}}

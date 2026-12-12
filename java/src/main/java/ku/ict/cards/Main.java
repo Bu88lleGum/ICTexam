@@ -11,11 +11,10 @@ public class Main {
             ICreditCardRepository repository;
             if (choice.equals("1")) {
                 repository = new PostgresCreditCardRepository(
-                        env("PG_URL", "jdbc:postgresql://localhost:5432/bankdb"),
-                        env("PG_USER", "lectureuser"), env("PG_PASSWORD", "lecturepassword"));
+                        env("PG_URL", "jdbc:postgresql://127.0.0.1:5432/bankdb"),
+                        env("PG_USER", "postgres"), requiredEnv("PG_PASSWORD"));
             } else if (choice.equals("2")) {
-                repository = new MongoCreditCardRepository(env("MONGO_URI",
-                        "mongodb://localhost:27017/?serverSelectionTimeoutMS=5000"));
+                repository = new MongoCreditCardRepository(requiredEnv("MONGO_URI"));
             } else {
                 System.out.println("Invalid database choice");
                 return;
@@ -32,6 +31,13 @@ public class Main {
 
     static String env(String name, String fallback) {
         String value = System.getenv(name);
-        return value == null ? fallback : value;
+        return value == null || value.isBlank() ? fallback : value;
+    }
+
+    static String requiredEnv(String name) {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank())
+            throw new IllegalArgumentException("Set " + name + " in IntelliJ Environment variables");
+        return value;
     }
 }

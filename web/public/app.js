@@ -47,7 +47,7 @@ async function loadCards() {
     document.getElementById('blocked').textContent = cards.filter(c => c.status === 'BLOCKED').length;
 }
 function resetForm() {
-    editingId = null; form.reset(); form.elements.id.disabled = false;
+    editingId = null; form.reset();
     document.getElementById('form-title').textContent = 'Create card';
     document.getElementById('save').textContent = 'Create card';
     document.getElementById('cancel').hidden = true;
@@ -56,8 +56,7 @@ async function editCard(id) {
     try {
         const card = await request('GET', '/items/' + id);
         editingId = id;
-        for (const key of ['id', 'holder_name', 'last_four', 'credit_limit', 'status']) form.elements[key].value = card[key];
-        form.elements.id.disabled = true;
+        for (const key of ['holder_name', 'last_four', 'credit_limit', 'status']) form.elements[key].value = card[key];
         document.getElementById('form-title').textContent = 'Edit card #' + id;
         document.getElementById('save').textContent = 'Save changes';
         document.getElementById('cancel').hidden = false;
@@ -81,13 +80,13 @@ async function deleteCard(id) {
 }
 form.addEventListener('submit', async event => {
     event.preventDefault();
-    const data = { id: Number(form.elements.id.value), holder_name: form.elements.holder_name.value,
+    const data = { holder_name: form.elements.holder_name.value,
         last_four: form.elements.last_four.value, credit_limit: Number(form.elements.credit_limit.value), status: form.elements.status.value };
     const isEdit = editingId !== null;
     const save = document.getElementById('save'); save.disabled = true;
     try {
-        await request(isEdit ? 'PUT' : 'POST', isEdit ? '/items/' + editingId : '/items', data);
-        resetForm(); await refreshAfterChange(); notify(isEdit ? 'Card updated' : 'Card created');
+        const saved = await request(isEdit ? 'PUT' : 'POST', isEdit ? '/items/' + editingId : '/items', data);
+        resetForm(); await refreshAfterChange(); notify(isEdit ? 'Card updated' : 'Card created #' + saved.id);
     } catch (e) { notify(e.message, true); }
     finally { save.disabled = false; }
 });

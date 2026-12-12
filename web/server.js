@@ -18,7 +18,7 @@ function getId(req, res, next) {
     next();
 }
 function values(card) {
-    return [card.id, card.holder_name.trim(), card.last_four, card.credit_limit, card.status];
+    return [card.holder_name.trim(), card.last_four, card.credit_limit, card.status];
 }
 app.get('/items', route(async (req, res) => {
     const result = await db.query('SELECT * FROM credit_cards ORDER BY id');
@@ -30,22 +30,24 @@ app.get('/items/:id', getId, route(async (req, res) => {
     res.json(result.rows[0]);
 }));
 app.post('/items', route(async (req, res) => {
+    if (req.body && req.body.id !== undefined)
+        return res.status(400).json({ error: 'ID is generated automatically' });
     const error = validateCard(req.body);
     if (error) return res.status(400).json({ error });
     const result = await db.query(
-        'INSERT INTO credit_cards (id, holder_name, last_four, credit_limit, status) VALUES ($1,$2,$3,$4,$5) RETURNING *',
+        'INSERT INTO credit_cards (holder_name, last_four, credit_limit, status) VALUES ($1,$2,$3,$4) RETURNING *',
         values(req.body));
-    res.location('/items/' + req.body.id).status(201).json(result.rows[0]);
+    res.location('/items/' + result.rows[0].id).status(201).json(result.rows[0]);
 }));
 app.put('/items/:id', getId, route(async (req, res) => {
     if (req.body && req.body.id !== undefined && req.body.id !== req.cardId)
         return res.status(400).json({ error: 'ID cannot be changed' });
-    const card = { ...req.body, id: req.cardId };
+    const card = req.body;
     const error = validateCard(card);
     if (error) return res.status(400).json({ error });
     const result = await db.query(
-        'UPDATE credit_cards SET holder_name=$2, last_four=$3, credit_limit=$4, status=$5 WHERE id=$1 RETURNING *',
-        values(card));
+        'UPDATE credit_cards SET holder_name=$1, last_four=$2, credit_limit=$3, status=$4 WHERE id=$5 RETURNING *',
+        [...values(card), req.cardId]);
     if (!result.rowCount) return res.status(404).json({ error: 'Card not found' });
     res.json(result.rows[0]);
 }));

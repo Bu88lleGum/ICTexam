@@ -4,22 +4,24 @@ package ku.ict.cards;
 public class RepositoryCheck {
     public static void main(String[] args) throws Exception {
         try (ICreditCardRepository pg = new PostgresCreditCardRepository(
-                Main.env("PG_URL", "jdbc:postgresql://localhost:5432/bankdb"),
-                Main.env("PG_USER", "lectureuser"), Main.env("PG_PASSWORD", "lecturepassword"))) {
+                Main.env("PG_URL", "jdbc:postgresql://127.0.0.1:5432/bankdb"),
+                Main.env("PG_USER", "postgres"), Main.requiredEnv("PG_PASSWORD"))) {
             verify(pg, "PostgreSQL");
         }
         try (ICreditCardRepository mongo = new MongoCreditCardRepository(
-                Main.env("MONGO_URI", "mongodb://localhost:27017/?serverSelectionTimeoutMS=5000"))) {
+                Main.requiredEnv("MONGO_URI"))) {
             verify(mongo, "MongoDB");
         }
     }
     private static void check(boolean ok) { if (!ok) throw new AssertionError("CRUD check failed"); }
     private static void verify(ICreditCardRepository repository, String name) throws Exception {
-        int id = 1000000 + new java.util.Random().nextInt(1000000000);
-        check(repository.findById(id) == null);
-        CreditCard card = new CreditCard(id, "Demo Java Test", "0042", 1000, "ACTIVE");
-        repository.save(card);
+        CreditCard card = repository.save(new CreditCard("Demo Java Test", "0042", 1000, "ACTIVE"));
+        int id = card.getId();
         try {
+            check(id > 0);
+            CreditCard second = repository.save(new CreditCard("Demo Java Test", "0042", 1000, "ACTIVE"));
+            try { check(second.getId() > id); }
+            finally { repository.deleteById(second.getId()); }
             CreditCard saved = repository.findById(id);
             check(saved != null && saved.getLastFour().equals("0042"));
             check(repository.findAll().stream().anyMatch(c -> c.getId() == id));

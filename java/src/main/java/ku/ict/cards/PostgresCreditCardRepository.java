@@ -18,15 +18,17 @@ public class PostgresCreditCardRepository implements ICreditCardRepository {
 
     @Override
     public CreditCard save(CreditCard card) throws SQLException {
-        String sql = "INSERT INTO credit_cards (id, holder_name, last_four, credit_limit, status) VALUES (?, ?, ?, ?, ?)";
+        if (card.getId() != 0) throw new IllegalArgumentException("New card must not have an ID");
+        String sql = "INSERT INTO credit_cards (holder_name, last_four, credit_limit, status) VALUES (?, ?, ?, ?) RETURNING *";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, card.getId());
-            stmt.setString(2, card.getHolderName());
-            stmt.setString(3, card.getLastFour());
-            stmt.setInt(4, card.getCreditLimit());
-            stmt.setString(5, card.getStatus());
-            stmt.executeUpdate();
-            return card;
+            stmt.setString(1, card.getHolderName());
+            stmt.setString(2, card.getLastFour());
+            stmt.setInt(3, card.getCreditLimit());
+            stmt.setString(4, card.getStatus());
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (!rs.next()) throw new SQLException("No card returned after insert");
+                return readCard(rs);
+            }
         }
     }
 
@@ -52,6 +54,7 @@ public class PostgresCreditCardRepository implements ICreditCardRepository {
 
     @Override
     public boolean update(CreditCard card) throws SQLException {
+        if (card.getId() <= 0) throw new IllegalArgumentException("ID must be positive");
         String sql = "UPDATE credit_cards SET holder_name=?, last_four=?, credit_limit=?, status=? WHERE id=?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, card.getHolderName());

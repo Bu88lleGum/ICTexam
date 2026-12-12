@@ -19,7 +19,7 @@ public class ClientService {
             try {
                 switch (choice) {
                     case "1":
-                        System.out.println("Created: " + repository.save(inputCard(scanner, readId(scanner))));
+                        System.out.println("Created: " + repository.save(inputCard(scanner, 0)));
                         break;
                     case "2":
                         CreditCard card = repository.findById(readId(scanner));
@@ -63,6 +63,7 @@ public class ClientService {
         int limit = Integer.parseInt(scanner.nextLine().trim());
         System.out.print("Status (ACTIVE/BLOCKED): ");
         String status = scanner.nextLine().trim().toUpperCase(java.util.Locale.ROOT);
-        return new CreditCard(id, name, lastFour, limit, status);
+        return id == 0 ? new CreditCard(name, lastFour, limit, status)
+                : new CreditCard(id, name, lastFour, limit, status);
     }
 }
