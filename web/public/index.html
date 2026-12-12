@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Card Registry</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand">CARD / REGISTRY</div><span>ICT • Banking system • Demo only</span></header>
+<main>
+<section class="intro"><div><p class="eyebrow">BANKING OPERATIONS</p><h1>Credit card registry</h1><p>Manage fictional card records in PostgreSQL. No real payment details.</p></div><button id="refresh" class="secondary">Refresh records</button></section>
+<section class="stats"><article><span>Total cards</span><strong id="total">—</strong></article><article><span>Active</span><strong id="active">—</strong></article><article><span>Blocked</span><strong id="blocked">—</strong></article></section>
+<div class="workspace">
+<section class="panel"><h2 id="form-title">Create card</h2><form id="card-form">
+<label>Record ID<input id="id" name="id" type="number" min="1" max="2147483647" required></label>
+<label>Fictional holder name<input name="holder_name" maxlength="100" required placeholder="Demo Alex"></label>
+<label>Last four digits<input name="last_four" maxlength="4" pattern="[0-9]{4}" required placeholder="0042" inputmode="numeric"></label>
+<label>Credit limit (KZT)<input name="credit_limit" type="number" min="0" max="2147483647" step="1" required></label>
+<label>Status<select name="status"><option>ACTIVE</option><option>BLOCKED</option></select></label>
+<div class="buttons"><button id="save" type="submit">Create card</button><button id="cancel" type="button" class="secondary" hidden>Cancel</button></div></form></section>
+<section class="panel"><div class="list-head"><h2>All cards</h2><form id="find-form"><input id="find-id" type="number" min="1" placeholder="Find ID" required aria-label="Find ID"><button type="submit" class="secondary">Find</button></form></div>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Holder</th><th>Card</th><th>Limit (KZT)</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty" hidden>No records to display.</p><p id="message" role="status" aria-live="polite"></p></section>
+</div><section class="panel api"><h2>API response</h2><pre id="output">Waiting for request…</pre></section>
+</main><footer>Local academic prototype · REST API / PostgreSQL</footer><script src="app.js"></script></body></html>

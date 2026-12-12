@@ -1,0 +1,6 @@
+java/target/
+web/node_modules/
+.idea/
+*.iml
+.env
+.DS_Store

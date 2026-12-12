@@ -1,0 +1,38 @@
+@base = http://localhost:13080
+@id = 9001
+
+### List
+GET {{base}}/items
+
+### Create (201; choose an unused ID)
+POST {{base}}/items
+Content-Type: application/json
+
+{"id": {{id}}, "holder_name": "Demo HTTP", "last_four": "0042", "credit_limit": 120000, "status": "ACTIVE"}
+
+### Read (200)
+GET {{base}}/items/{{id}}
+
+### Update (200)
+PUT {{base}}/items/{{id}}
+Content-Type: application/json
+
+{"holder_name": "Demo HTTP", "last_four": "0042", "credit_limit": 180000, "status": "BLOCKED"}
+
+### Duplicate (409)
+POST {{base}}/items
+Content-Type: application/json
+
+{"id": {{id}}, "holder_name": "Demo HTTP", "last_four": "0042", "credit_limit": 120000, "status": "ACTIVE"}
+
+### Invalid data (400)
+POST {{base}}/items
+Content-Type: application/json
+
+{"id": 9002, "holder_name": "Demo Invalid", "last_four": "0042", "credit_limit": -1, "status": "ACTIVE"}
+
+### Delete (204)
+DELETE {{base}}/items/{{id}}
+
+### Not found (404)
+GET {{base}}/items/{{id}}
